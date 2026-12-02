@@ -25,10 +25,16 @@ from sklearn.metrics import mean_absolute_error
 from sklearn.pipeline import Pipeline, make_pipeline
 
 
-def delta_date_feature(dates):
+def delta_date_feature(dates: np.ndarray) -> np.ndarray:
     """
-    Given a 2d array containing dates (in any format recognized by pd.to_datetime), it returns the delta in days
-    between each date and the most recent date in its column
+    Calculate the number of days between each date and the most recent
+    date in its column.
+
+    Args:
+        dates: Two-dimensional array containing date values.
+
+    Returns:
+        NumPy array containing the calculated day differences.
     """
     date_sanitized = pd.DataFrame(dates).apply(pd.to_datetime)
     return date_sanitized.apply(lambda d: (d.max() -d).dt.days, axis=0).to_numpy()
@@ -38,7 +44,14 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)-15s %(message)s")
 logger = logging.getLogger()
 
 
-def go(args):
+def go(args: argparse.Namespace) -> None:
+    """
+    Train, evaluate, and export a Random Forest regression model.
+
+    Args:
+        args: Command-line arguments containing training data,
+              model configuration, and artifact settings.
+    """
 
     run = wandb.init(job_type="train_random_forest")
     run.config.update(args)
@@ -127,7 +140,19 @@ def go(args):
     )
 
 
-def plot_feature_importance(pipe, feat_names):
+def plot_feature_importance(
+    pipe: Pipeline, feat_names: list
+) -> plt.Figure:
+    """
+    Generate a feature importance plot for the trained model.
+
+    Args:
+        pipe: Trained scikit-learn pipeline.
+        feat_names: Names of the processed input features.
+
+    Returns:
+        Matplotlib figure displaying feature importance.
+    """
     # We collect the feature importance for all non-nlp features first
     feat_imp = pipe["random_forest"].feature_importances_[: len(feat_names)-1]
     # For the NLP feature we sum across all the TF-IDF dimensions into a global
@@ -143,7 +168,19 @@ def plot_feature_importance(pipe, feat_names):
     return fig_feat_imp
 
 
-def get_inference_pipeline(rf_config, max_tfidf_features):
+def get_inference_pipeline(
+    rf_config: dict, max_tfidf_features: int
+) -> tuple:
+    """
+    Build the preprocessing and Random Forest inference pipeline.
+
+    Args:
+        rf_config: Configuration parameters for RandomForestRegressor.
+        max_tfidf_features: Maximum number of TF-IDF features.
+
+    Returns:
+        A tuple containing the fitted pipeline structure and feature names.
+    """
     # Let's handle the categorical features first
     # Ordinal categorical are categorical values for which the order is meaningful, for example
     # for room type: 'Entire home/apt' > 'Private room' > 'Shared room'

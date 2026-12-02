@@ -12,7 +12,15 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)-15s %(message)s")
 logger = logging.getLogger()
 
 # DO NOT MODIFY
-def go(args):
+def go(args: argparse.Namespace) -> None:
+    """
+    Download the raw NYC Airbnb dataset from W&B, clean the data,
+    and upload the cleaned dataset as a new W&B artifact.
+
+    Args:
+        args: Command-line arguments containing artifact information
+              and the minimum and maximum accepted rental prices.
+    """
 
     run = wandb.init(job_type="basic_cleaning")
     run.config.update(args)
