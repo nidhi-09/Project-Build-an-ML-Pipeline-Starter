@@ -30,7 +30,7 @@ Please ensure you are using one of the supported OS versions to avoid compatibil
 
 ### Python Requirement
 
-This project requires **Python 3.13**. Please ensure that you have Python 3.13 installed and set as the default version in your environment to avoid any runtime issues.
+This project requires **Python 3.9.15**. Please ensure that you have Python 3.9.15 installed and set as the default version in your environment to avoid any runtime issues.
 
 ### Fork the Starter kit
 Go to [https://github.com/udacity/Project-Build-an-ML-Pipeline-Starter](https://github.com/udacity/Project-Build-an-ML-Pipeline-Starter)
@@ -50,7 +50,7 @@ Commit and push to the repository often while you make progress towards the solu
 to add meaningful commit messages.
 
 ### Create environment
-Make sure to have conda installed and ready, then create a new environment using the ``environment.yaml``
+Make sure to have conda installed and ready, then create a new environment using the ``environment.yml``
 file provided in the root of the repository and activate it:
 
 ```bash
@@ -179,3 +179,43 @@ Please, make sure all steps are using **the same** python version and that you h
 ## License
 
 [License](LICENSE.txt)
+
+## Project Implementation
+
+### Overview
+This project implements a reusable machine learning pipeline to predict NYC Airbnb rental prices. The pipeline automates data downloading, cleaning, validation, splitting, model training, and evaluation.
+
+### Repository and Experiment Tracking
+- **GitHub Repository:** https://github.com/nidhi-09/Project-Build-an-ML-Pipeline-Starter
+- **Weights & Biases Project:** https://wandb.ai/npatel09122-western-governors-university/nyc_airbnb
+
+### Pipeline Components
+The pipeline includes the following stages:
+1. **Data Download:** Downloads the NYC Airbnb dataset and tracks it as a W&B artifact.
+2. **Basic Cleaning:** Filters rental prices and removes listings outside the accepted NYC geographic boundaries using longitude and latitude.
+3. **Data Validation:** Runs six data quality tests to verify column names, neighborhood names, geographic boundaries, neighborhood distribution, row count, and price range.
+4. **Data Splitting:** Separates the cleaned data into training, validation, and test datasets.
+5. **Model Training:** Uses a Scikit-learn Random Forest regression pipeline with preprocessing for categorical features.
+6. **Model Evaluation:** Evaluates the production model using R² and Mean Absolute Error (MAE).
+
+### Hyperparameter Tuning
+Hydra was used to run multiple Random Forest training experiments with different numbers of estimators: 100, 200, and 300.
+
+The 200-estimator configuration achieved the best validation results among the three experiments.
+
+### Model Performance
+The selected production model achieved the following results:
+
+| Metric | Validation | Test |
+|---|---:|---:|
+| R² | 0.5527 | 0.5662 |
+| MAE | 34.09 | 33.70 |
+
+The comparable validation and test results indicate consistent model performance on the evaluated datasets.
+
+### Reproducibility and Versioning
+The pipeline uses Hydra for configuration management, MLflow for pipeline orchestration and model export, and Weights & Biases for experiment tracking and artifact management.
+
+The project includes GitHub releases:
+- **v1.0.0:** Initial completed ML pipeline.
+- **v1.0.1:** Added NYC geographic filtering and verified the released pipeline using `sample2.csv`.
